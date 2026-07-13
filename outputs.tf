@@ -1,0 +1,54 @@
+output "cluster_name" {
+  value = module.eks.cluster_name
+}
+
+output "cluster_endpoint" {
+  value = module.eks.cluster_endpoint
+}
+
+output "configure_kubectl" {
+  description = "Command to point kubectl at the cluster."
+  value       = "aws eks update-kubeconfig --name ${module.eks.cluster_name} --region ${module.storage.region}"
+}
+
+output "database_url" {
+  description = "PostgreSQL connection string (Helm secrets.data.DATABASE_URL)."
+  value       = module.storage.database_url
+  sensitive   = true
+}
+
+output "region" {
+  value = module.storage.region
+}
+
+output "test_cases_bucket" {
+  value = module.storage.test_cases_bucket
+}
+
+output "payloads_bucket" {
+  value = module.storage.payloads_bucket
+}
+
+output "clickhouse_backup_bucket" {
+  value = module.storage.clickhouse_backup_bucket
+}
+
+output "code_executor_function_name" {
+  description = "Helm codeExecutor.aws.lambdaFunctionName (null when disabled)."
+  value       = local.create_lambda ? module.lambda[0].function_name : null
+}
+
+output "secrets_manager_secret_name" {
+  description = "Helm externalSecrets.remoteKey (null unless confident_create_secrets_manager=true)."
+  value       = module.storage.secrets_manager_secret_name
+}
+
+output "redis_url" {
+  description = "Managed Redis URL (Helm redis.externalUrl; null unless confident_managed_redis_enabled=true)."
+  value       = module.storage.redis_url
+}
+
+output "helm_values" {
+  description = "Ready-to-paste Helm values (DATABASE_URL comes from the sensitive database_url output). Pod Identity needs no SA annotation."
+  value       = module.storage.helm_values
+}
