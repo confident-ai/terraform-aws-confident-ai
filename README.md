@@ -6,7 +6,7 @@ Terraform module that stands up the cloud infrastructure for a self-hosted [Conf
 
 ## Architecture
 
-![Confident AI on AWS](./public/architecture.png)
+![Confident AI on AWS](https://raw.githubusercontent.com/confident-ai/terraform-aws-confident-ai/main/public/architecture.png)
 
 Into a VPC and private subnets you already have, this module provisions:
 
@@ -88,7 +88,7 @@ Because the app uses EKS Pod Identity, its ServiceAccount needs **no** annotatio
 | `confident_environment` / `confident_environment_code`                         | `stage` / `s`           | Environment name used in resource naming (use `prod` / `p`).                  |
 | `confident_public_eks`                                                         | `false`                 | Expose the EKS public endpoint (needed to run kubectl/helm from your laptop). |
 | `confident_eks_admin_arn`                                                      | `""`                    | Extra IAM principal granted cluster-admin.                                    |
-| `confident_node_instance_types` / `confident_node_group_desired_size`          | `["m6i.2xlarge"]` / `8` | Node group sizing.                                                            |
+| `confident_node_instance_types` / `confident_node_group_desired_size`          | `["m6i.2xlarge"]` / `4` | Node group sizing.                                                            |
 | `confident_code_executor_enabled` / `confident_code_executor_lambda_image_uri` | `true` / `""`           | Code-executor Lambda (image URI required when enabled).                       |
 | `confident_create_secrets_manager`                                             | `false`                 | Empty Secrets Manager secret + ESO Pod Identity.                              |
 | `confident_managed_redis_enabled`                                              | `false`                 | Provision ElastiCache instead of in-cluster Redis.                            |

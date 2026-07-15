@@ -106,7 +106,7 @@ variable "confident_node_group_max_size" {
 
 variable "confident_node_group_desired_size" {
   type    = number
-  default = 8
+  default = 4
 }
 
 variable "confident_psql_security_group_name" {
