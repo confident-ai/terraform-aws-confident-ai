@@ -1,6 +1,6 @@
 output "database_url" {
   description = "PostgreSQL connection string (Helm secrets.data.DATABASE_URL)."
-  value       = "postgresql://${aws_db_instance.this.username}:${urlencode(random_password.postgres.result)}@${aws_db_instance.this.address}:5432/${aws_db_instance.this.db_name}"
+  value       = "postgresql://${aws_db_instance.this.username}:${urlencode(local.postgres_password)}@${aws_db_instance.this.address}:5432/${aws_db_instance.this.db_name}"
   sensitive   = true
 }
 

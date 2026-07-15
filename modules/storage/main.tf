@@ -18,7 +18,12 @@ locals {
   secrets_manager_name = "${local.name}-${var.confident_secrets_name}-secret"
 }
 
+locals {
+  postgres_password = coalesce(var.confident_psql_password, one(random_password.postgres[*].result))
+}
+
 resource "random_password" "postgres" {
+  count   = var.confident_psql_password == "" ? 1 : 0
   length  = 24
   special = false
 }
@@ -68,7 +73,7 @@ resource "aws_db_instance" "this" {
 
   db_name  = var.confident_psql_db_name
   username = var.confident_psql_username
-  password = random_password.postgres.result
+  password = local.postgres_password
   port     = 5432
 
   multi_az               = var.confident_rds_multi_az

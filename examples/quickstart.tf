@@ -22,7 +22,7 @@ module "confident_ai" {
   confident_environment      = "prod"
   confident_environment_code = "p"
 
-  confident_public_eks = true
+  confident_public_eks            = true
   confident_code_executor_enabled = false
 }
 

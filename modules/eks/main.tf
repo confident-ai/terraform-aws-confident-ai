@@ -140,9 +140,9 @@ module "eks" {
   }
 
   tags = merge(
-    { 
-      Name = "${local.name}-eks" 
-    }, 
+    {
+      Name = "${local.name}-eks"
+    },
     var.confident_tags
   )
 }

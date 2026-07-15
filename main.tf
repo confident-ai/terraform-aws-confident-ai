@@ -63,6 +63,7 @@ module "storage" {
   confident_psql_instance_class         = var.confident_psql_instance_class
   confident_psql_db_name                = var.confident_psql_db_name
   confident_psql_username               = var.confident_psql_username
+  confident_psql_password               = var.confident_psql_password
   confident_rds_allocated_storage       = var.confident_rds_allocated_storage
   confident_rds_max_allocated_storage   = var.confident_rds_max_allocated_storage
   confident_rds_multi_az                = var.confident_rds_multi_az

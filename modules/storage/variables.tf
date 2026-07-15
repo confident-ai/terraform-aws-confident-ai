@@ -192,3 +192,10 @@ variable "confident_redis_num_cache_clusters" {
   type        = number
   default     = 1
 }
+
+variable "confident_psql_password" {
+  description = "PostgreSQL password. Empty generates a random one."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
