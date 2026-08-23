@@ -56,7 +56,7 @@ variable "confident_database_ingress_cidrs" {
 
 variable "confident_kubernetes_version" {
   type    = string
-  default = "1.34"
+  default = "1.36"
 }
 
 variable "confident_public_eks" {
@@ -81,7 +81,7 @@ variable "confident_node_ami_type" {
 
 variable "confident_node_ami_release_version" {
   type    = string
-  default = "1.34.4-20260224"
+  default = "1.36.2-20260818"
 }
 
 variable "confident_cloudwatch_logs_retention_in_days" {
