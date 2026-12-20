@@ -34,6 +34,11 @@ output "exports_bucket" {
   value       = module.storage.exports_bucket
 }
 
+output "ingestion_bucket" {
+  description = "Ingestion bucket (Helm storage.ingestionBucket)."
+  value       = module.storage.ingestion_bucket
+}
+
 output "clickhouse_backup_bucket" {
   value = module.storage.clickhouse_backup_bucket
 }

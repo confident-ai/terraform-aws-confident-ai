@@ -127,6 +127,23 @@ variable "confident_exports_bucket" {
   default     = "exports"
 }
 
+variable "confident_ingestion_bucket" {
+  description = "Name segment of the ingestion bucket (transient trace payloads)."
+  type        = string
+  default     = "ingestion"
+}
+
+variable "confident_ingestion_bucket_expiration_days" {
+  description = "Days after which leftover objects in the ingestion bucket expire."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_bucket_expiration_days >= 1 && floor(var.confident_ingestion_bucket_expiration_days) == var.confident_ingestion_bucket_expiration_days
+    error_message = "confident_ingestion_bucket_expiration_days must be a whole number of days, at least 1."
+  }
+}
+
 variable "confident_clickhouse_backup_bucket_enabled" {
   type    = bool
   default = false

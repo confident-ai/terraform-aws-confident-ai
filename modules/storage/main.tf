@@ -10,6 +10,7 @@ locals {
       test_cases = "${local.name}-${var.confident_test_cases_bucket}-bucket"
       payloads   = "${local.name}-${var.confident_payloads_bucket}-bucket"
       exports    = "${local.name}-${var.confident_exports_bucket}-bucket"
+      ingestion  = "${local.name}-${var.confident_ingestion_bucket}-bucket"
     },
     var.confident_clickhouse_backup_bucket_enabled ? {
       clickhouse_backup = "${local.name}-${var.confident_clickhouse_backup_bucket_name}-bucket"
@@ -123,6 +124,31 @@ resource "aws_s3_bucket_versioning" "this" {
   versioning_configuration {
     status = "Enabled"
   }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "ingestion" {
+  bucket = aws_s3_bucket.this["ingestion"].id
+
+  rule {
+    id     = "expire-transient-payloads"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = var.confident_ingestion_bucket_expiration_days
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.confident_ingestion_bucket_expiration_days
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = var.confident_ingestion_bucket_expiration_days
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.this]
 }
 
 

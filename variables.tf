@@ -182,6 +182,23 @@ variable "confident_exports_bucket" {
   default     = "exports"
 }
 
+variable "confident_ingestion_bucket" {
+  description = "Name segment of the ingestion bucket that stages transient trace payloads between the API and the ingestion worker: <application>-<environment>-<value>-bucket."
+  type        = string
+  default     = "ingestion"
+}
+
+variable "confident_ingestion_bucket_expiration_days" {
+  description = "Days after which objects left in the ingestion bucket expire. The ingestion worker deletes payloads once a trace is stored, so this only clears failed or superseded batches."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_bucket_expiration_days >= 1 && floor(var.confident_ingestion_bucket_expiration_days) == var.confident_ingestion_bucket_expiration_days
+    error_message = "confident_ingestion_bucket_expiration_days must be a whole number of days, at least 1."
+  }
+}
+
 variable "confident_clickhouse_backup_bucket_enabled" {
   type    = bool
   default = false

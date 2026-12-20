@@ -22,6 +22,11 @@ output "exports_bucket" {
   value       = aws_s3_bucket.this["exports"].bucket
 }
 
+output "ingestion_bucket" {
+  description = "Ingestion bucket (Helm storage.ingestionBucket)."
+  value       = aws_s3_bucket.this["ingestion"].bucket
+}
+
 output "clickhouse_backup_bucket" {
   value = try(aws_s3_bucket.this["clickhouse_backup"].bucket, null)
 }
