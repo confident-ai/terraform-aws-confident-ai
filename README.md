@@ -108,7 +108,7 @@ Full walkthrough (secrets, ingress, managed Redis, code executor): [the self-hos
 
 ## Upgrading from 0.1.x to 0.2.0
 
-0.2.0 keeps every 0.1 input, output and resource name, so nothing is replaced or destroyed. Bump the version, then run `terraform init -upgrade` and review the plan before you apply:
+0.2.0 keeps every 0.1 input and output, and nothing that holds data is replaced or destroyed. Bump the version, run `terraform init -upgrade`, move two security group rules in the state (below), then review the plan before you apply:
 
 ```hcl
 module "confident_ai" {
@@ -127,6 +127,20 @@ The plan for an existing install shows:
 | EKS deletion protection on by default | **Updates in place** on the cluster. |
 | Managed Redis (if enabled) | **Creates** a parameter group with `maxmemory-policy noeviction` and **updates** the replication group in place to use it. `maxmemory-policy` is a dynamic parameter, so no reboot; ElastiCache may apply the association during the next maintenance window. |
 | `helm_values` | Now built with `yamlencode` and covers every resource the module created. Re-render your values file and upgrade the chart release so it picks up the new buckets. |
+
+**Move the node security group rules.** The rules that let the EKS nodes reach PostgreSQL and Redis are now keyed `eks_nodes` instead of by the node security group ID, so a fresh install plans before the cluster exists. Move them once, replacing `confident_ai` with your module name:
+
+```sh
+terraform state list | grep -E 'ingress_rule\.(postgres|redis)_sg'
+terraform state mv \
+  'module.confident_ai.module.storage.aws_vpc_security_group_ingress_rule.postgres_sg["sg-0123456789abcdef0"]' \
+  'module.confident_ai.module.storage.aws_vpc_security_group_ingress_rule.postgres_sg["eks_nodes"]'
+terraform state mv \
+  'module.confident_ai.module.storage.aws_vpc_security_group_ingress_rule.redis_sg["sg-0123456789abcdef0"]' \
+  'module.confident_ai.module.storage.aws_vpc_security_group_ingress_rule.redis_sg["eks_nodes"]'
+```
+
+Use the IDs the first command prints. The Redis rule exists only with `confident_managed_redis_enabled = true`. If you skip the move, the plan replaces both rules: the nodes lose database access for a few seconds, and the apply can fail with `InvalidPermission.Duplicate`; running it again finishes it.
 
 To keep the 0.1 behaviour of a setting, set its input explicitly: `confident_rds_deletion_protection = false`, `confident_eks_deletion_protection = false`. `confident_public_access_cidrs` defaults to `["0.0.0.0/0"]`, the same as 0.1, so the public endpoint is unchanged until you narrow it.
 

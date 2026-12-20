@@ -56,8 +56,15 @@ resource "aws_vpc_security_group_ingress_rule" "postgres_cidr" {
   ip_protocol       = "tcp"
 }
 
+locals {
+  database_ingress_security_groups = merge(
+    { for id in var.confident_database_ingress_security_group_ids : id => id },
+    var.confident_database_ingress_security_groups,
+  )
+}
+
 resource "aws_vpc_security_group_ingress_rule" "postgres_sg" {
-  for_each                     = toset(var.confident_database_ingress_security_group_ids)
+  for_each                     = local.database_ingress_security_groups
   security_group_id            = aws_security_group.postgres.id
   referenced_security_group_id = each.value
   from_port                    = 5432
@@ -275,7 +282,7 @@ resource "aws_vpc_security_group_ingress_rule" "redis_cidr" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "redis_sg" {
-  for_each                     = var.confident_managed_redis_enabled ? toset(var.confident_database_ingress_security_group_ids) : toset([])
+  for_each                     = var.confident_managed_redis_enabled ? local.database_ingress_security_groups : {}
   security_group_id            = aws_security_group.redis[0].id
   referenced_security_group_id = each.value
   from_port                    = 6379

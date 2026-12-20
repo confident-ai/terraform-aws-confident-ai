@@ -55,10 +55,10 @@ module "storage" {
   confident_database_type    = var.confident_database_type
   confident_tags             = var.confident_tags
 
-  confident_vpc_id                              = var.confident_vpc_id
-  confident_database_subnet_ids                 = var.confident_private_subnet_ids
-  confident_database_ingress_security_group_ids = [module.eks.node_security_group_id]
-  confident_database_ingress_cidrs              = var.confident_database_ingress_cidrs
+  confident_vpc_id                           = var.confident_vpc_id
+  confident_database_subnet_ids              = var.confident_private_subnet_ids
+  confident_database_ingress_security_groups = { eks_nodes = module.eks.node_security_group_id }
+  confident_database_ingress_cidrs           = var.confident_database_ingress_cidrs
 
   confident_psql_security_group_name    = var.confident_psql_security_group_name
   confident_psql_version                = var.confident_psql_version

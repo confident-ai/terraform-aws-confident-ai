@@ -59,6 +59,12 @@ variable "confident_database_ingress_security_group_ids" {
   default = []
 }
 
+variable "confident_database_ingress_security_groups" {
+  description = "Security groups allowed to reach PostgreSQL and Redis, keyed by a fixed label. Unlike confident_database_ingress_security_group_ids, the IDs may be unknown until apply."
+  type        = map(string)
+  default     = {}
+}
+
 # --- PostgreSQL (RDS) ---
 variable "confident_psql_security_group_name" {
   type    = string
