@@ -18,6 +18,9 @@ locals {
   )
 
   secrets_manager_name = "${local.name}-${var.confident_secrets_name}-secret"
+
+  redis_major_version    = tonumber(split(".", var.confident_redis_engine_version)[0])
+  redis_parameter_family = local.redis_major_version >= 7 ? "redis${local.redis_major_version}" : "redis${local.redis_major_version}.x"
 }
 
 locals {
@@ -280,6 +283,24 @@ resource "aws_vpc_security_group_ingress_rule" "redis_sg" {
   ip_protocol                  = "tcp"
 }
 
+resource "aws_elasticache_parameter_group" "redis" {
+  count       = var.confident_managed_redis_enabled ? 1 : 0
+  name        = "${local.name}-redis-${replace(local.redis_parameter_family, ".", "-")}"
+  family      = local.redis_parameter_family
+  description = "Confident AI Redis: BullMQ requires noeviction"
+
+  parameter {
+    name  = "maxmemory-policy"
+    value = "noeviction"
+  }
+
+  tags = var.confident_tags
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
 resource "aws_elasticache_replication_group" "redis" {
   count                = var.confident_managed_redis_enabled ? 1 : 0
   replication_group_id = "${local.name}-redis"
@@ -291,6 +312,7 @@ resource "aws_elasticache_replication_group" "redis" {
   num_cache_clusters = var.confident_redis_num_cache_clusters
   port               = 6379
 
+  parameter_group_name       = aws_elasticache_parameter_group.redis[0].name
   subnet_group_name          = aws_elasticache_subnet_group.redis[0].name
   security_group_ids         = [aws_security_group.redis[0].id]
   at_rest_encryption_enabled = true
