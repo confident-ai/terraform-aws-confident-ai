@@ -283,6 +283,73 @@ resource "aws_vpc_security_group_ingress_rule" "redis_sg" {
   ip_protocol                  = "tcp"
 }
 
+locals {
+  region = data.aws_region.current.region
+
+  helm_values = merge(
+    {
+      serviceAccount = {
+        create = true
+        name   = var.confident_service_account_name
+      }
+      config = {
+        cloudProvider = "AWS"
+      }
+      storage = {
+        testCasesBucket       = aws_s3_bucket.this["test_cases"].bucket
+        payloadsBucket        = aws_s3_bucket.this["payloads"].bucket
+        exportsBucket         = aws_s3_bucket.this["exports"].bucket
+        ingestionBucket       = aws_s3_bucket.this["ingestion"].bucket
+        ingestionBucketRegion = local.region
+        aws = {
+          region = local.region
+        }
+      }
+    },
+    var.confident_code_executor_function_arn != "" ? {
+      codeExecutor = {
+        provider = "AWS_LAMBDA"
+        aws = {
+          lambdaFunctionName = element(split(":", var.confident_code_executor_function_arn), 6)
+          lambdaRegion       = local.region
+        }
+      }
+    } : {},
+    var.confident_managed_redis_enabled ? {
+      redis = {
+        internal    = false
+        externalUrl = "redis://${aws_elasticache_replication_group.redis[0].primary_endpoint_address}:6379"
+      }
+    } : {},
+    var.confident_create_secrets_manager ? {
+      secrets = {
+        externalSecrets = {
+          enabled     = true
+          provider    = "aws"
+          createStore = true
+          remoteKey   = aws_secretsmanager_secret.app[0].name
+          aws = {
+            region = local.region
+          }
+        }
+      }
+    } : {},
+    var.confident_clickhouse_backup_bucket_enabled ? {
+      clickhouse = {
+        backup = {
+          enabled            = true
+          provider           = "s3"
+          serviceAccountName = var.confident_service_account_name
+          s3 = {
+            bucket = aws_s3_bucket.this["clickhouse_backup"].bucket
+            region = local.region
+          }
+        }
+      }
+    } : {},
+  )
+}
+
 resource "aws_elasticache_parameter_group" "redis" {
   count       = var.confident_managed_redis_enabled ? 1 : 0
   name        = "${local.name}-redis-${replace(local.redis_parameter_family, ".", "-")}"

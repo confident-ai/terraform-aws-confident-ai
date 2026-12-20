@@ -47,17 +47,6 @@ output "secrets_manager_secret_name" {
 }
 
 output "helm_values" {
-  description = "Ready-to-paste Helm values. Pod Identity needs NO serviceAccount annotation."
-  value       = <<-EOT
-    serviceAccount:
-      create: true
-      name: ${var.confident_service_account_name}
-    config:
-      cloudProvider: AWS
-    storage:
-      testCasesBucket: ${aws_s3_bucket.this["test_cases"].bucket}
-      payloadsBucket: ${aws_s3_bucket.this["payloads"].bucket}
-      aws:
-        region: ${data.aws_region.current.region}
-  EOT
+  description = "Helm values for everything this layer provisions, as YAML. Holds no secrets: DATABASE_URL goes in secrets.data or the Secrets Manager secret. Pod Identity needs no serviceAccount annotation."
+  value       = yamlencode(local.helm_values)
 }
