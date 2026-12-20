@@ -61,6 +61,12 @@ variable "confident_public_access_cidrs" {
   }
 }
 
+variable "confident_eks_deletion_protection" {
+  description = "Block deletion of the EKS cluster until this is turned off."
+  type        = bool
+  default     = true
+}
+
 variable "confident_eks_admin_arn" {
   description = "Optional IAM principal granted cluster-admin via an access entry."
   type        = string

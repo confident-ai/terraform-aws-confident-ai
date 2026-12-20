@@ -38,6 +38,8 @@ module "eks" {
 
   vpc_id = var.confident_vpc_id
 
+  deletion_protection = var.confident_eks_deletion_protection
+
   create_iam_role          = true
   attach_encryption_policy = true
 

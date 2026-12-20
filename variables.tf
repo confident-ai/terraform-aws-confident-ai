@@ -75,6 +75,12 @@ variable "confident_public_access_cidrs" {
   }
 }
 
+variable "confident_eks_deletion_protection" {
+  description = "Block deletion of the EKS cluster, which holds the in-cluster ClickHouse and Redis volumes. Set to false and apply before destroying the cluster."
+  type        = bool
+  default     = true
+}
+
 variable "confident_eks_admin_arn" {
   type    = string
   default = ""

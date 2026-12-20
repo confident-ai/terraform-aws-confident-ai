@@ -19,6 +19,7 @@ module "eks" {
   confident_kubernetes_version                = var.confident_kubernetes_version
   confident_public_eks                        = var.confident_public_eks
   confident_public_access_cidrs               = var.confident_public_access_cidrs
+  confident_eks_deletion_protection           = var.confident_eks_deletion_protection
   confident_eks_admin_arn                     = var.confident_eks_admin_arn
   confident_node_instance_types               = var.confident_node_instance_types
   confident_node_ami_type                     = var.confident_node_ami_type
