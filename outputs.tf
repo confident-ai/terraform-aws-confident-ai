@@ -58,7 +58,12 @@ output "redis_url" {
   value       = module.storage.redis_url
 }
 
+output "app_role_arn" {
+  description = "IAM role the app assumes through its EKS Pod Identity association."
+  value       = module.storage.app_role_arn
+}
+
 output "helm_values" {
-  description = "Ready-to-paste Helm values (DATABASE_URL comes from the sensitive database_url output). Pod Identity needs no SA annotation."
+  description = "Helm values for everything this module provisions, as YAML: pass it to the chart with -f. Holds no secrets: supply DATABASE_URL from the sensitive database_url output through secrets.data or the Secrets Manager secret."
   value       = module.storage.helm_values
 }
