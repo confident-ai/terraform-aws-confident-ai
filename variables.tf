@@ -173,8 +173,9 @@ variable "confident_rds_backup_retention_period" {
 }
 
 variable "confident_rds_deletion_protection" {
-  type    = bool
-  default = false
+  description = "Block deletion of the RDS instance and take a final snapshot when it is destroyed. Set to false and apply before destroying the instance."
+  type        = bool
+  default     = true
 }
 
 variable "confident_test_cases_bucket" {

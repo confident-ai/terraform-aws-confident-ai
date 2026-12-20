@@ -106,8 +106,9 @@ variable "confident_rds_backup_retention_period" {
 }
 
 variable "confident_rds_deletion_protection" {
-  type    = bool
-  default = false
+  description = "Block deletion of the RDS instance and take a final snapshot on destroy."
+  type        = bool
+  default     = true
 }
 
 # --- Object storage (S3) ---
