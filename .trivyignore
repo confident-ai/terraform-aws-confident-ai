@@ -1,0 +1,37 @@
+# Accepted findings. Each one is an existing design choice, or a change that would
+# replace a resource for current installs.
+
+# Optional public EKS endpoint, off by default; confident_public_access_cidrs narrows
+# it and defaults to 0.0.0.0/0 for compatibility with 0.1.
+AWS-0040
+AWS-0041
+
+# Nodes need outbound internet through the VPC's NAT gateway to pull images.
+AWS-0104
+
+# The EKS secrets KMS key comes from the upstream EKS module with rotation off; turning
+# it on is a separate change.
+AWS-0065
+
+# Enabling transit encryption on the existing ElastiCache replication group needs a
+# staged migration and an app-side rediss:// URL; it stays off for now.
+AWS-0051
+
+# Buckets use SSE-S3 and RDS uses the AWS-managed key; customer-managed KMS keys and
+# S3 access logging are left to the operator.
+AWS-0132
+AWS-0089
+
+# The Secrets Manager secret uses the AWS-managed key.
+AWS-0098
+
+# Ingress rules are scoped to the database ports and the node security group.
+AWS-0124
+
+# Optional RDS features left to the operator.
+AWS-0133
+AWS-0176
+
+# Lambda logging and tracing defaults for the code executor.
+AWS-0017
+AWS-0066
