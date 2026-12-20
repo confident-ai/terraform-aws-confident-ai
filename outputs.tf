@@ -29,6 +29,11 @@ output "payloads_bucket" {
   value = module.storage.payloads_bucket
 }
 
+output "exports_bucket" {
+  description = "Exports bucket (Helm storage.exportsBucket)."
+  value       = module.storage.exports_bucket
+}
+
 output "clickhouse_backup_bucket" {
   value = module.storage.clickhouse_backup_bucket
 }

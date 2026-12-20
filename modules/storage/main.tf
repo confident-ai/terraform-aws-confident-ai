@@ -9,6 +9,7 @@ locals {
     {
       test_cases = "${local.name}-${var.confident_test_cases_bucket}-bucket"
       payloads   = "${local.name}-${var.confident_payloads_bucket}-bucket"
+      exports    = "${local.name}-${var.confident_exports_bucket}-bucket"
     },
     var.confident_clickhouse_backup_bucket_enabled ? {
       clickhouse_backup = "${local.name}-${var.confident_clickhouse_backup_bucket_name}-bucket"

@@ -72,6 +72,7 @@ module "storage" {
 
   confident_test_cases_bucket                = var.confident_test_cases_bucket
   confident_payloads_bucket                  = var.confident_payloads_bucket
+  confident_exports_bucket                   = var.confident_exports_bucket
   confident_clickhouse_backup_bucket_enabled = var.confident_clickhouse_backup_bucket_enabled
   confident_clickhouse_backup_bucket_name    = var.confident_clickhouse_backup_bucket_name
 

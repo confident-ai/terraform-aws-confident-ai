@@ -17,6 +17,11 @@ output "payloads_bucket" {
   value = aws_s3_bucket.this["payloads"].bucket
 }
 
+output "exports_bucket" {
+  description = "Exports bucket (Helm storage.exportsBucket)."
+  value       = aws_s3_bucket.this["exports"].bucket
+}
+
 output "clickhouse_backup_bucket" {
   value = try(aws_s3_bucket.this["clickhouse_backup"].bucket, null)
 }

@@ -121,6 +121,12 @@ variable "confident_payloads_bucket" {
   default = "payloads"
 }
 
+variable "confident_exports_bucket" {
+  description = "Name segment of the exports bucket (generated CSV/JSONL exports)."
+  type        = string
+  default     = "exports"
+}
+
 variable "confident_clickhouse_backup_bucket_enabled" {
   type    = bool
   default = false
