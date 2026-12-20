@@ -1,9 +1,11 @@
 output "cluster_name" {
-  value = module.eks.cluster_name
+  description = "EKS cluster name."
+  value       = module.eks.cluster_name
 }
 
 output "cluster_endpoint" {
-  value = module.eks.cluster_endpoint
+  description = "EKS API server endpoint."
+  value       = module.eks.cluster_endpoint
 }
 
 output "configure_kubectl" {
@@ -18,15 +20,18 @@ output "database_url" {
 }
 
 output "region" {
-  value = module.storage.region
+  description = "AWS region the resources were created in (Helm storage.aws.region)."
+  value       = module.storage.region
 }
 
 output "test_cases_bucket" {
-  value = module.storage.test_cases_bucket
+  description = "Test cases bucket (Helm storage.testCasesBucket)."
+  value       = module.storage.test_cases_bucket
 }
 
 output "payloads_bucket" {
-  value = module.storage.payloads_bucket
+  description = "Payloads bucket (Helm storage.payloadsBucket)."
+  value       = module.storage.payloads_bucket
 }
 
 output "exports_bucket" {
@@ -40,7 +45,8 @@ output "ingestion_bucket" {
 }
 
 output "clickhouse_backup_bucket" {
-  value = module.storage.clickhouse_backup_bucket
+  description = "ClickHouse backup bucket (Helm clickhouse.backup.s3.bucket; null unless confident_clickhouse_backup_bucket_enabled=true)."
+  value       = module.storage.clickhouse_backup_bucket
 }
 
 output "code_executor_function_name" {
