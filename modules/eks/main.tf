@@ -44,6 +44,8 @@ module "eks" {
   endpoint_private_access = true
   endpoint_public_access  = var.confident_public_eks
 
+  endpoint_public_access_cidrs = var.confident_public_eks ? var.confident_public_access_cidrs : ["0.0.0.0/0"]
+
   control_plane_subnet_ids = var.confident_private_subnet_ids
 
   create_security_group      = true
