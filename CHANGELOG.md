@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.3.0](https://github.com/confident-ai/terraform-aws-confident-ai/compare/0.2.0...0.3.0) (2026-12-21)
+
+
+### Features
+
+* 0.2.0 exports and ingestion buckets, noeviction Redis, full helm_values, CI ([3c7dc83](https://github.com/confident-ai/terraform-aws-confident-ai/commit/3c7dc8330e5ebbc3156ef9e56ca40c5abd1b2e07))
+* add a complete example with every feature turned on ([2d9d3e3](https://github.com/confident-ai/terraform-aws-confident-ai/commit/2d9d3e326efff50b080b7d16f7e886555f15320c))
+* add an exports bucket for generated trace, conversation and audit log exports ([892f0e2](https://github.com/confident-ai/terraform-aws-confident-ai/commit/892f0e2984f6d55a5f1219370d0f817ae2dfc42f))
+* add an ingestion bucket whose leftover trace payloads expire after a day ([f0d2895](https://github.com/confident-ai/terraform-aws-confident-ai/commit/f0d2895743e0fbc3ac756f26355477263d49e242))
+* build helm_values with yamlencode from every resource the module provisions ([34019ed](https://github.com/confident-ai/terraform-aws-confident-ai/commit/34019ed1e5cb50aa1970ee836b7aaf8c0d6e93f2))
+* expose the app's Pod Identity role ARN as app_role_arn ([f08049d](https://github.com/confident-ai/terraform-aws-confident-ai/commit/f08049d2922f380424fbff161887017a3473d22c))
+* limit the public EKS endpoint to confident_public_access_cidrs ([0476163](https://github.com/confident-ai/terraform-aws-confident-ai/commit/04761634bc4babeb4446887e22d21b2cfd9fd728))
+* protect the EKS cluster from deletion by default ([f5ea8c3](https://github.com/confident-ai/terraform-aws-confident-ai/commit/f5ea8c3600c38a75176b0c7c63acb168d6c79960))
+* set maxmemory-policy to noeviction on managed Redis through a parameter group ([65a0702](https://github.com/confident-ai/terraform-aws-confident-ai/commit/65a07028115503f151ababb7f1e9ddf4fa80eb16))
+* turn on RDS deletion protection and the final snapshot by default ([457e894](https://github.com/confident-ai/terraform-aws-confident-ai/commit/457e89433b87a8b36f3add53182d39119155d075))
+* turn the quickstart into a runnable example directory ([c87f3f8](https://github.com/confident-ai/terraform-aws-confident-ai/commit/c87f3f85916b6f9ba780dfddb33a48c6357ca2d9))
+* update EKS to v1.36 ([70871d2](https://github.com/confident-ai/terraform-aws-confident-ai/commit/70871d2d8acf6039ef140037e3c526eb853e9023))
+
+
+### Bug Fixes
+
+* key the EKS node security group rules so a fresh install plans before the cluster exists ([ea422d0](https://github.com/confident-ai/terraform-aws-confident-ai/commit/ea422d040200f438582c33c4687e2a6c560f9891))
+
+
+### Documentation
+
+* describe every input and output of the root module ([0f9fcbb](https://github.com/confident-ai/terraform-aws-confident-ai/commit/0f9fcbbb89976a35857c79607d0b269549c8963c))
+* generate the README reference with terraform-docs and add usage, chart and upgrade notes ([74e8780](https://github.com/confident-ai/terraform-aws-confident-ai/commit/74e878018e64941e32b99bd6824d5fcd760d87e0))
+* update the contributing guide for the examples, tests and CI checks ([584379a](https://github.com/confident-ai/terraform-aws-confident-ai/commit/584379aa9d365031e671cba51677badf7e3c0cc6))
+
 ## 0.2.0 (2026-12-20)
 
 ### Features
