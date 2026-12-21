@@ -38,11 +38,15 @@ module "eks" {
 
   vpc_id = var.confident_vpc_id
 
+  deletion_protection = var.confident_eks_deletion_protection
+
   create_iam_role          = true
   attach_encryption_policy = true
 
   endpoint_private_access = true
   endpoint_public_access  = var.confident_public_eks
+
+  endpoint_public_access_cidrs = var.confident_public_eks ? var.confident_public_access_cidrs : ["0.0.0.0/0"]
 
   control_plane_subnet_ids = var.confident_private_subnet_ids
 

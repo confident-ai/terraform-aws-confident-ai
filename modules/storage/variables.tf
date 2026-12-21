@@ -59,6 +59,12 @@ variable "confident_database_ingress_security_group_ids" {
   default = []
 }
 
+variable "confident_database_ingress_security_groups" {
+  description = "Security groups allowed to reach PostgreSQL and Redis, keyed by a fixed label. Unlike confident_database_ingress_security_group_ids, the IDs may be unknown until apply."
+  type        = map(string)
+  default     = {}
+}
+
 # --- PostgreSQL (RDS) ---
 variable "confident_psql_security_group_name" {
   type    = string
@@ -106,8 +112,9 @@ variable "confident_rds_backup_retention_period" {
 }
 
 variable "confident_rds_deletion_protection" {
-  type    = bool
-  default = false
+  description = "Block deletion of the RDS instance and take a final snapshot on destroy."
+  type        = bool
+  default     = true
 }
 
 # --- Object storage (S3) ---
@@ -119,6 +126,29 @@ variable "confident_test_cases_bucket" {
 variable "confident_payloads_bucket" {
   type    = string
   default = "payloads"
+}
+
+variable "confident_exports_bucket" {
+  description = "Name segment of the exports bucket (generated CSV/JSONL exports)."
+  type        = string
+  default     = "exports"
+}
+
+variable "confident_ingestion_bucket" {
+  description = "Name segment of the ingestion bucket (transient trace payloads)."
+  type        = string
+  default     = "ingestion"
+}
+
+variable "confident_ingestion_bucket_expiration_days" {
+  description = "Days after which leftover objects in the ingestion bucket expire."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_bucket_expiration_days >= 1 && floor(var.confident_ingestion_bucket_expiration_days) == var.confident_ingestion_bucket_expiration_days
+    error_message = "confident_ingestion_bucket_expiration_days must be a whole number of days, at least 1."
+  }
 }
 
 variable "confident_clickhouse_backup_bucket_enabled" {

@@ -9,6 +9,8 @@ locals {
     {
       test_cases = "${local.name}-${var.confident_test_cases_bucket}-bucket"
       payloads   = "${local.name}-${var.confident_payloads_bucket}-bucket"
+      exports    = "${local.name}-${var.confident_exports_bucket}-bucket"
+      ingestion  = "${local.name}-${var.confident_ingestion_bucket}-bucket"
     },
     var.confident_clickhouse_backup_bucket_enabled ? {
       clickhouse_backup = "${local.name}-${var.confident_clickhouse_backup_bucket_name}-bucket"
@@ -16,6 +18,9 @@ locals {
   )
 
   secrets_manager_name = "${local.name}-${var.confident_secrets_name}-secret"
+
+  redis_major_version    = tonumber(split(".", var.confident_redis_engine_version)[0])
+  redis_parameter_family = local.redis_major_version >= 7 ? "redis${local.redis_major_version}" : "redis${local.redis_major_version}.x"
 }
 
 locals {
@@ -51,8 +56,15 @@ resource "aws_vpc_security_group_ingress_rule" "postgres_cidr" {
   ip_protocol       = "tcp"
 }
 
+locals {
+  database_ingress_security_groups = merge(
+    { for id in var.confident_database_ingress_security_group_ids : id => id },
+    var.confident_database_ingress_security_groups,
+  )
+}
+
 resource "aws_vpc_security_group_ingress_rule" "postgres_sg" {
-  for_each                     = toset(var.confident_database_ingress_security_group_ids)
+  for_each                     = local.database_ingress_security_groups
   security_group_id            = aws_security_group.postgres.id
   referenced_security_group_id = each.value
   from_port                    = 5432
@@ -122,6 +134,31 @@ resource "aws_s3_bucket_versioning" "this" {
   versioning_configuration {
     status = "Enabled"
   }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "ingestion" {
+  bucket = aws_s3_bucket.this["ingestion"].id
+
+  rule {
+    id     = "expire-transient-payloads"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = var.confident_ingestion_bucket_expiration_days
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.confident_ingestion_bucket_expiration_days
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = var.confident_ingestion_bucket_expiration_days
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.this]
 }
 
 
@@ -245,12 +282,97 @@ resource "aws_vpc_security_group_ingress_rule" "redis_cidr" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "redis_sg" {
-  for_each                     = var.confident_managed_redis_enabled ? toset(var.confident_database_ingress_security_group_ids) : toset([])
+  for_each                     = var.confident_managed_redis_enabled ? local.database_ingress_security_groups : {}
   security_group_id            = aws_security_group.redis[0].id
   referenced_security_group_id = each.value
   from_port                    = 6379
   to_port                      = 6379
   ip_protocol                  = "tcp"
+}
+
+locals {
+  region = data.aws_region.current.region
+
+  helm_values = merge(
+    {
+      serviceAccount = {
+        create = true
+        name   = var.confident_service_account_name
+      }
+      config = {
+        cloudProvider = "AWS"
+      }
+      storage = {
+        testCasesBucket       = aws_s3_bucket.this["test_cases"].bucket
+        payloadsBucket        = aws_s3_bucket.this["payloads"].bucket
+        exportsBucket         = aws_s3_bucket.this["exports"].bucket
+        ingestionBucket       = aws_s3_bucket.this["ingestion"].bucket
+        ingestionBucketRegion = local.region
+        aws = {
+          region = local.region
+        }
+      }
+    },
+    var.confident_code_executor_function_arn != "" ? {
+      codeExecutor = {
+        provider = "AWS_LAMBDA"
+        aws = {
+          lambdaFunctionName = element(split(":", var.confident_code_executor_function_arn), 6)
+          lambdaRegion       = local.region
+        }
+      }
+    } : {},
+    var.confident_managed_redis_enabled ? {
+      redis = {
+        internal    = false
+        externalUrl = "redis://${aws_elasticache_replication_group.redis[0].primary_endpoint_address}:6379"
+      }
+    } : {},
+    var.confident_create_secrets_manager ? {
+      secrets = {
+        externalSecrets = {
+          enabled     = true
+          provider    = "aws"
+          createStore = true
+          remoteKey   = aws_secretsmanager_secret.app[0].name
+          aws = {
+            region = local.region
+          }
+        }
+      }
+    } : {},
+    var.confident_clickhouse_backup_bucket_enabled ? {
+      clickhouse = {
+        backup = {
+          enabled            = true
+          provider           = "s3"
+          serviceAccountName = var.confident_service_account_name
+          s3 = {
+            bucket = aws_s3_bucket.this["clickhouse_backup"].bucket
+            region = local.region
+          }
+        }
+      }
+    } : {},
+  )
+}
+
+resource "aws_elasticache_parameter_group" "redis" {
+  count       = var.confident_managed_redis_enabled ? 1 : 0
+  name        = "${local.name}-redis-${replace(local.redis_parameter_family, ".", "-")}"
+  family      = local.redis_parameter_family
+  description = "Confident AI Redis: BullMQ requires noeviction"
+
+  parameter {
+    name  = "maxmemory-policy"
+    value = "noeviction"
+  }
+
+  tags = var.confident_tags
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_elasticache_replication_group" "redis" {
@@ -264,6 +386,7 @@ resource "aws_elasticache_replication_group" "redis" {
   num_cache_clusters = var.confident_redis_num_cache_clusters
   port               = 6379
 
+  parameter_group_name       = aws_elasticache_parameter_group.redis[0].name
   subnet_group_name          = aws_elasticache_subnet_group.redis[0].name
   security_group_ids         = [aws_security_group.redis[0].id]
   at_rest_encryption_enabled = true

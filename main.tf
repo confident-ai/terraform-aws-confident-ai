@@ -18,6 +18,8 @@ module "eks" {
 
   confident_kubernetes_version                = var.confident_kubernetes_version
   confident_public_eks                        = var.confident_public_eks
+  confident_public_access_cidrs               = var.confident_public_access_cidrs
+  confident_eks_deletion_protection           = var.confident_eks_deletion_protection
   confident_eks_admin_arn                     = var.confident_eks_admin_arn
   confident_node_instance_types               = var.confident_node_instance_types
   confident_node_ami_type                     = var.confident_node_ami_type
@@ -53,10 +55,10 @@ module "storage" {
   confident_database_type    = var.confident_database_type
   confident_tags             = var.confident_tags
 
-  confident_vpc_id                              = var.confident_vpc_id
-  confident_database_subnet_ids                 = var.confident_private_subnet_ids
-  confident_database_ingress_security_group_ids = [module.eks.node_security_group_id]
-  confident_database_ingress_cidrs              = var.confident_database_ingress_cidrs
+  confident_vpc_id                           = var.confident_vpc_id
+  confident_database_subnet_ids              = var.confident_private_subnet_ids
+  confident_database_ingress_security_groups = { eks_nodes = module.eks.node_security_group_id }
+  confident_database_ingress_cidrs           = var.confident_database_ingress_cidrs
 
   confident_psql_security_group_name    = var.confident_psql_security_group_name
   confident_psql_version                = var.confident_psql_version
@@ -72,6 +74,9 @@ module "storage" {
 
   confident_test_cases_bucket                = var.confident_test_cases_bucket
   confident_payloads_bucket                  = var.confident_payloads_bucket
+  confident_exports_bucket                   = var.confident_exports_bucket
+  confident_ingestion_bucket                 = var.confident_ingestion_bucket
+  confident_ingestion_bucket_expiration_days = var.confident_ingestion_bucket_expiration_days
   confident_clickhouse_backup_bucket_enabled = var.confident_clickhouse_backup_bucket_enabled
   confident_clickhouse_backup_bucket_name    = var.confident_clickhouse_backup_bucket_name
 

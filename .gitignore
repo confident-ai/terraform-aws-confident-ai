@@ -41,3 +41,6 @@ backend.tf
 # Helm values
 values.yaml
 values.*.yaml
+
+# Dependency lock files (a reusable module leaves provider pinning to its callers)
+.terraform.lock.hcl

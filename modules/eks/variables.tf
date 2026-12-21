@@ -50,6 +50,23 @@ variable "confident_public_eks" {
   default     = false
 }
 
+variable "confident_public_access_cidrs" {
+  description = "CIDR blocks allowed to reach the public API server endpoint when confident_public_eks is true."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+
+  validation {
+    condition     = length(var.confident_public_access_cidrs) > 0 && alltrue([for cidr in var.confident_public_access_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "confident_public_access_cidrs must list at least one valid IPv4 CIDR block, e.g. 203.0.113.0/24."
+  }
+}
+
+variable "confident_eks_deletion_protection" {
+  description = "Block deletion of the EKS cluster until this is turned off."
+  type        = bool
+  default     = true
+}
+
 variable "confident_eks_admin_arn" {
   description = "Optional IAM principal granted cluster-admin via an access entry."
   type        = string
